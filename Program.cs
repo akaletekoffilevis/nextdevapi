@@ -1,14 +1,13 @@
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.OpenApi;
+using Microsoft.OpenApi.Models;
 using NextDevAsp.Api;
 using NextDevAsp.Api.DataContext;
 
-
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<TeamDbContext>(options => 
-options.UseSqlite(builder.Configuration.GetConnectionString("SqliteDbConnection")));
+builder.Services.AddDbContext<TeamDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("SqliteDbConnection")));
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("CorsPolicy", builder =>
@@ -20,75 +19,89 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(opt => 
+builder.Services.AddSwaggerGen(opt =>
 {
-   opt.SwaggerDoc("v1", new OpenApiInfo{
+    opt.SwaggerDoc("v1", new OpenApiInfo
+    {
         Title = "DANKASSAWA NEXTDEV API",
         Version = "v1",
         Description = "CRUD API FOR NEXTDEV TEAMS",
         Contact = new OpenApiContact
         {
-              Name = "DANKASSAWA TEAM",
-              Email = "l.akalete20@gmail.com" 
+            Name = "DANKASSAWA TEAM",
+            Email = "l.akalete20@gmail.com"
         }
-   });
+    });
 });
-
-
-//builder.Services.AddControllers();
 
 var app = builder.Build();
 app.UseCors("CorsPolicy");
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI(options =>
     {
         options.DocumentTitle = "DANKASSAWA NextDEv API";
-        //options.SwaggerEndpoint("/swagger/v1/swagger.json", "API v1");
         options.RoutePrefix = "swagger";
     });
-};
+}
 
 app.UseForwardedHeaders(new ForwardedHeadersOptions
 {
     ForwardedHeaders = ForwardedHeaders.All
 });
 
-app.MapGet("/", async (TeamDbContext _dbContext) =>
+app.MapGet("/", async (TeamDbContext db) =>
 {
-    var dataFromDb = await _dbContext.TeamMembers.ToListAsync();
-    return Results.Ok(dataFromDb);
-});
-
-app.MapGet("/{id:int}", async (int id, TeamDbContext _dbContext) =>
-{
-    if (id <= 0)
-    {
-        return Results.Problem(title: "Index out of range");
-    }
-    var data = await _dbContext.TeamMembers.FirstOrDefaultAsync(t => t.Id == id);
+    var data = await db.TeamMembers.ToListAsync();
     return Results.Ok(data);
 });
 
-app.MapPost("/", async (TeamDbContext _dbContext, TeamMember teamMember) =>
+app.MapGet("/{id:int}", async (int id, TeamDbContext db) =>
 {
-    _dbContext.TeamMembers.Add(teamMember);
-    await _dbContext.SaveChangesAsync();
-    return Results.Ok(teamMember);
+    if (id <= 0)
+        return Results.Problem(title: "Index out of range");
+
+    var data = await db.TeamMembers.FirstOrDefaultAsync(t => t.Id == id);
+    return data is null ? Results.NotFound() : Results.Ok(data);
 });
 
-app.MapDelete("/{id:int}", async (int id, TeamDbContext _dbContext) =>
+app.MapPost("/", async (TeamDbContext db, TeamMember teamMember) =>
 {
-    if (await _dbContext.TeamMembers.FindAsync(id) is TeamMember teamMember)
+    db.TeamMembers.Add(teamMember);
+    await db.SaveChangesAsync();
+    return Results.Created($"/{teamMember.Id}", teamMember);
+});
+
+app.MapPut("/{id:int}", async (int id, TeamDbContext db, TeamMember updated) =>
+{
+    var member = await db.TeamMembers.FindAsync(id);
+    if (member is null) return Results.NotFound();
+
+    member.FirstName = updated.FirstName ?? member.FirstName;
+    member.LastName = updated.LastName ?? member.LastName;
+    member.Title = updated.Title ?? member.Title;
+    member.Description = updated.Description ?? member.Description;
+    member.Email = updated.Email ?? member.Email;
+    member.Phone = updated.Phone ?? member.Phone;
+    member.Address = updated.Address ?? member.Address;
+    member.GroupName = updated.GroupName ?? member.GroupName;
+    member.Status = updated.Status;
+
+    await db.SaveChangesAsync();
+    return Results.Ok(member);
+});
+
+app.MapDelete("/{id:int}", async (int id, TeamDbContext db) =>
+{
+    if (await db.TeamMembers.FindAsync(id) is TeamMember member)
     {
-        _dbContext.TeamMembers.Remove(teamMember);
-        await _dbContext.SaveChangesAsync();
+        db.TeamMembers.Remove(member);
+        await db.SaveChangesAsync();
         return Results.NoContent();
     }
     return Results.NotFound();
 });
 
-
 app.Run();
-

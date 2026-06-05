@@ -1,36 +1,33 @@
+# NextDev API — DANKASSAWA TEAM
 
-# Installation et exécution de ce projet Blazor *nextdevapi*
+API ASP.NET Core Minimal API (.NET 9) avec EF Core SQLite pour la gestion des membres d'équipe.
 
-## 1. Prérequis techniques
-Avant toute chose, vérifier que l’environnement est conforme.
-### Outils requis
-- **.NET SDK 9** 
-- **Git**
-- **IDE recommandé** : Visual Studio 2022+ ou VS Code
+## Endpoints
 
-### Vérification
+| Méthode | Route | Description |
+|---------|-------|-------------|
+| `GET`    | `/`       | Liste tous les membres |
+| `GET`    | `/{id}`   | Détail d'un membre |
+| `POST`   | `/`       | Créer un membre |
+| `PUT`    | `/{id}`   | Mettre à jour un membre |
+| `DELETE` | `/{id}`   | Supprimer un membre |
+
+## Prérequis
+
+- [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+
+## Utilisation
+
 ```bash
-dotnet --version
-git --version
-```
-
-## 2. Récupération du projet
-Cloner le dépôt GitHub :
-```bash
-git clone https://github.com/akaletekoffilevis/nextdevapi.git
-cd nextdevapi
-```
-
-## 3.Restauration des dépendances
-Exécuter à la racine du projet :
-```bash
-dotnet restore
-```
-
-
-
-## 4.Lancer l’application
-```bash ou cmd
 dotnet run
 ```
 
+Documentation Swagger accessible sur `/swagger` en mode développement.
+
+## Modèle
+
+**TeamMember** : Id, FirstName, LastName, Title, Description, Email, Phone, Address, GroupName, Status
+
+## Base de données
+
+SQLite (fichier `TeamDb.db`). Les migrations EF Core sont déjà appliquées.
