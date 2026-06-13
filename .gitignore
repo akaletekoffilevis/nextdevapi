@@ -9,3 +9,4 @@ obj/
 
 # Publish
 publish/
+*.db
