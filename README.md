@@ -31,3 +31,7 @@ Documentation Swagger accessible sur `/swagger` en mode développement.
 ## Base de données
 
 SQLite (fichier `TeamDb.db`). Les migrations EF Core sont déjà appliquées.
+
+## Licence
+
+DistribuÃ© sous licence **MIT**. Voir le fichier [LICENSE](LICENSE).
